@@ -1,0 +1,60 @@
+/* BestNote desktop shell: native feel on top of the web UI. Loaded after styles.css. */
+html[data-shell=desktop]{--tb:0px}
+html[data-platform=win32]{--tb:36px}
+html[data-shell=desktop] body{cursor:default;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+html[data-shell=desktop] .card,html[data-shell=desktop] .frow,html[data-shell=desktop] .fb,html[data-shell=desktop] .icon,
+html[data-shell=desktop] button,html[data-shell=desktop] .grp,html[data-shell=desktop] .newf,html[data-shell=desktop] a.att{cursor:default}
+html[data-shell=desktop] .search,html[data-shell=desktop] .ed-title,html[data-shell=desktop] .finput,html[data-shell=desktop] .ed-body,
+html[data-shell=desktop] input[type=text],html[data-shell=desktop] input[type=password],html[data-shell=desktop] input[type=email]{cursor:text;-webkit-user-select:text;user-select:text}
+html[data-shell=desktop] .rt,html[data-shell=desktop] .cs,html[data-shell=desktop] .ct{-webkit-user-select:text;user-select:text}
+html[data-shell=desktop] .card .cs,html[data-shell=desktop] .card .ct{-webkit-user-select:none;user-select:none}
+html[data-shell=desktop] .sidergrip,html[data-shell=desktop] .listgrip,html[data-shell=desktop] body.resizing{cursor:ew-resize}
+html[data-shell=desktop] .btn,html[data-shell=desktop] .seg button{cursor:default}
+html[data-shell=desktop] .fab{display:none!important}
+html[data-shell=desktop] img{-webkit-user-drag:none}
+html[data-shell=desktop] .rt img{-webkit-user-drag:auto}
+
+/* ---- macOS: vibrancy sidebar, inset traffic lights ---- */
+html[data-material=vibrancy] body{background:transparent}
+html[data-material=vibrancy] main{background:var(--bg)}
+html[data-material=vibrancy] .side,html[data-material=vibrancy][data-theme=dark] .side,html[data-material=vibrancy]:not([data-theme=dark]) .side{background:transparent!important;border-right-color:color-mix(in srgb,var(--text) 10%,transparent)!important}
+html[data-platform=darwin] .side::before{content:"";display:block;flex:none;height:2.6rem;-webkit-app-region:drag}
+html[data-platform=darwin] .list-head,html[data-platform=darwin] .ed-bar{-webkit-app-region:drag}
+html[data-platform=darwin] .list-head>*,html[data-platform=darwin] .ed-bar>button,html[data-platform=darwin] .ed-bar>input,html[data-platform=darwin] .ed-bar>.btn{-webkit-app-region:no-drag}
+html[data-platform=darwin] .app[data-side=closed] .list-head{padding-left:5.6rem}
+html[data-platform=darwin] .ed-empty{-webkit-app-region:drag}
+html[data-platform=darwin] .ed-empty .btn{-webkit-app-region:no-drag}
+html[data-platform=darwin] .page{padding-top:3rem}
+
+/* ---- Windows: custom title strip under the overlay controls, Mica where supported ---- */
+#dragbar{display:none}
+html[data-platform=win32] #dragbar{display:flex;align-items:center;position:fixed;top:0;left:0;right:0;height:var(--tb);z-index:300;-webkit-app-region:drag;padding:0 12px;font-size:12px;color:var(--muted);background:var(--bg);pointer-events:auto}
+html[data-platform=win32][data-material=mica] #dragbar{background:transparent}
+html[data-platform=win32][data-material=mica] body{background:transparent}
+html[data-platform=win32][data-material=mica] main{background:var(--bg)}
+html[data-platform=win32][data-material=mica] .side,html[data-platform=win32][data-material=mica][data-theme=dark] .side,html[data-platform=win32][data-material=mica]:not([data-theme=dark]) .side{background:transparent!important}
+html[data-platform=win32] .app{height:calc(100dvh - var(--tb))!important;margin-top:var(--tb)}
+html[data-platform=win32] .auth{top:var(--tb)}
+html[data-platform=win32] *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 30%,transparent) transparent}
+
+/* ---- sync status ---- */
+#syncState{display:flex;align-items:center;gap:.45rem;padding:.35rem 1.1rem .1rem;font-size:.75rem;color:var(--muted);flex:none;min-height:1.6rem}
+#syncState i{width:.5rem;height:.5rem;border-radius:50%;background:#34c759;flex:none;transition:background .2s}
+#syncState[data-state=syncing] i{background:var(--accent);animation:bnpulse 1s ease-in-out infinite}
+#syncState[data-state=offline] i{background:#8e8e93}
+@keyframes bnpulse{50%{opacity:.35}}
+[data-anim=off] #syncState i{animation:none}
+
+/* ---- desktop settings + overlays ---- */
+.kbd{display:inline-flex;gap:.25rem}
+.kbd kbd{font:inherit;font-size:.8rem;min-width:1.6rem;text-align:center;padding:.1rem .4rem;border-radius:.4rem;background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.bnsc{display:grid;grid-template-columns:1fr auto;gap:.45rem 1.5rem;align-items:center;margin:.6rem 0 1rem;font-size:.92rem}
+.keyinput{width:11rem;text-align:center;padding:.4rem .6rem;border-radius:.6rem;border:1px solid var(--border);background:var(--surface);cursor:default}
+.keyinput:focus{border-color:var(--accent-text);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.srvinput{width:16rem;max-width:100%;padding:.4rem .6rem;border-radius:.6rem;border:1px solid var(--border);background:var(--surface)}
+.biorow{display:flex;gap:.6rem;align-items:center;justify-content:center;margin-top:.5rem;font-size:.85rem;color:var(--muted)}
+.biorow label{display:flex;gap:.4rem;align-items:center}
+@media print{#dragbar,#syncState{display:none}}
+#desktopGroup .btns{flex-wrap:nowrap;justify-content:flex-end;align-items:center}
+#desktopGroup .srvinput{width:13rem;min-width:0}
+#desktopGroup .row>div:first-child{min-width:0}

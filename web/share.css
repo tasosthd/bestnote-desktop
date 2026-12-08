@@ -1,0 +1,20 @@
+*{box-sizing:border-box;margin:0}
+:root{--bg:#fff;--text:#1c1c1e;--muted:#74747a;--surface2:#ececef;--border:#e3e3e6;--accent:#ebb800}
+[data-theme=dark]{--bg:#1c1c1e;--text:#fbfbfb;--muted:#b2b2b2;--surface2:#2c2c30;--border:#000}
+html,body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.sh{max-width:46rem;margin:0 auto;padding:1.2rem 1.2rem 4rem}
+.shbar{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;min-height:1.6rem;margin-bottom:.6rem}
+.shtitle{font-size:1.9rem;font-weight:700;line-height:1.25;padding:.3rem 0 .6rem;outline:0;word-break:break-word}
+.shbody{min-height:50vh;outline:0;word-break:break-word}
+.shtitle:empty::before{content:attr(data-ph);color:var(--muted)}
+.shmsg{margin-top:3rem;text-align:center;color:var(--muted)}
+.rt p,.rt div{margin:.1rem 0}.rt ul,.rt ol{padding-left:1.4rem;margin:.3rem 0}.rt h1{font-size:1.5rem}.rt h2{font-size:1.25rem}.rt h3{font-size:1.1rem}
+.rt pre{background:var(--surface2);padding:.6rem .8rem;border-radius:.5rem;overflow:auto}
+.rt table{border-collapse:collapse;width:100%;table-layout:fixed;margin:.5rem 0}.rt td,.rt th{border:1px solid var(--border);padding:.45rem .65rem;vertical-align:top;word-break:break-word}
+[data-theme=dark] .rt td,[data-theme=dark] .rt th{border-color:#3a3a3e}
+.rt img{max-width:100%;height:auto;border-radius:.6rem;display:block;margin:.5rem 0}
+.rt a.att{display:inline-block;padding:.4rem .75rem;border-radius:.6rem;background:var(--surface2);color:var(--text);text-decoration:none;font-size:.92rem}
+.rt ul[data-check]{list-style:none;padding-left:0}.rt ul[data-check] li{position:relative;padding-left:1.8rem;margin:.2rem 0}
+.rt ul[data-check] li::before{content:"";position:absolute;left:.1rem;top:.35rem;width:1.05rem;height:1.05rem;border-radius:50%;border:2px solid var(--muted)}
+.rt ul[data-check] li[data-done="1"]{color:var(--muted);text-decoration:line-through}
+.rt ul[data-check] li[data-done="1"]::before{background:var(--accent);border-color:var(--accent)}

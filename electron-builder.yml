@@ -1,0 +1,60 @@
+appId: com.tasosthd.bestnote
+productName: BestNote
+copyright: Copyright © 2026 Tasos Theodosiou
+directories: { output: dist, buildResources: build }
+asar: true
+files:
+  - package.json
+  - src/**/*
+  - app/renderer/**/*
+  - build/icon.png
+  - build/tray.png
+  - build/trayTemplate*.png
+  - "!**/*.map"
+protocols:
+  - { name: BestNote, schemes: [bestnote] }
+publish:
+  - { provider: github, owner: tasosthd, repo: bestnote-desktop, releaseType: draft }
+afterSign: build/notarize.cjs
+electronLanguages: [en-US, el]
+
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.icns
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.inherit.plist
+  # Signing identity comes from CSC_LINK / CSC_KEY_PASSWORD (or the login keychain). Without it electron-builder makes an unsigned build.
+  target:
+    - { target: dmg, arch: [universal] }
+    - { target: zip, arch: [universal] }
+  extendInfo:
+    NSMicrophoneUsageDescription: ""
+    LSMinimumSystemVersion: "11.0"
+dmg:
+  title: BestNote ${version}
+  icon: build/icon.icns
+  contents:
+    - { x: 140, y: 190, type: file }
+    - { x: 400, y: 190, type: link, path: /Applications }
+mas:
+  entitlements: build/entitlements.mas.plist
+  entitlementsInherit: build/entitlements.mas.inherit.plist
+  hardenedRuntime: false
+
+win:
+  icon: build/icon.ico
+  target:
+    - { target: nsis, arch: [x64, arm64] }
+  # Code signing: set WIN_CSC_LINK (+ WIN_CSC_KEY_PASSWORD) to a .pfx path / base64, electron-builder signs automatically.
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  deleteAppDataOnUninstall: false
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: BestNote
+  artifactName: BestNote-Setup-${version}-${arch}.${ext}
+artifactName: BestNote-${version}-${arch}.${ext}

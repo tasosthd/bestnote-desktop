@@ -1,0 +1,43 @@
+{
+  "name": "bestnote-desktop",
+  "productName": "BestNote",
+  "version": "1.0.0",
+  "description": "BestNote desktop client for macOS and Windows",
+  "author": "Tasos Theodosiou <tasosthd@users.noreply.github.com>",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/main/main.js",
+  "homepage": "https://github.com/tasosthd/bestnote-desktop",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tasosthd/bestnote-desktop.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "prepare:web": "node scripts/copy-web.js",
+    "web:update": "node scripts/update-web.js",
+    "icons": "python3 scripts/make-icons.py",
+    "start": "npm run prepare:web && electron .",
+    "lint": "eslint .",
+    "test": "npm run prepare:web && playwright test",
+    "pack": "npm run prepare:web && electron-builder --dir",
+    "dist": "npm run prepare:web && node scripts/dist.js",
+    "dist:mac": "npm run prepare:web && electron-builder --mac --universal",
+    "dist:win": "npm run prepare:web && electron-builder --win --x64 --arm64",
+    "dist:mas": "npm run prepare:web && BN_MAS=1 electron-builder --mac mas --universal",
+    "api:probe": "node scripts/api-probe.js"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "@electron/notarize": "^2.5.0"
+  }
+}
