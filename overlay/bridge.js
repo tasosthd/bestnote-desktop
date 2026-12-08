@@ -13,6 +13,7 @@
       reset: 'Reset', accent: 'Use system accent colour', accentD: 'Off by default. Only affects this computer.', server: 'Server', serverD: 'Advanced. Changing it signs you out of the old one.',
       save: 'Save', saved: 'Saved', invalid: 'Enter a valid https:// address', version: 'Version', check: 'Check for updates', checking: 'Checking…',
       synced: 'Synced', syncing: 'Syncing…', offline: 'Offline', waiting: 'changes waiting', unsynced: 'Some changes have not reached the server yet. Log out and discard them?',
+      updChecking: 'Checking for updates…', updNone: 'You are up to date', updDl: 'Downloading BestNote', updReady: 'is ready', updReadySub: 'Restart to finish updating. Your notes are safe.', updRestart: 'Restart now', updLater: 'Later', updErr: 'Could not check for updates', updOff: 'Updates are disabled in this build', updLaterNote: 'It will install when you quit BestNote.',
       tbSide: 'Toggle sidebar', tbBack: 'Back (Alt+Left)', tbFwd: 'Forward (Alt+Right)', tbSearch: 'Search notes', tbNew: 'New note', tbTitle: 'Click to edit the title', untitled: 'Untitled',
       remember: 'Remember with Touch ID', useBio: 'Use Touch ID', scTitle: 'Keyboard shortcuts', close: 'Close',
       sc: [['New note', 'N'], ['New folder', 'Shift N'], ['Find in notes', 'F'], ['Quick note', 'Alt N'], ['Lock / unlock note', 'Alt L'], ['Pin / unpin note', 'Alt P'], ['Toggle sidebar', 'Alt S'], ['Checklist', 'Shift L'], ['Export as PDF', 'Shift E'], ['Share', 'Shift S'], ['Sync now', 'Shift R'], ['Settings', ','], ['Shortcuts', '/']],
@@ -22,6 +23,7 @@
       reset: 'Επαναφορά', accent: 'Χρώμα έμφασης συστήματος', accentD: 'Εκτός από προεπιλογή. Αφορά μόνο αυτόν τον υπολογιστή.', server: 'Διακομιστής', serverD: 'Για προχωρημένους. Η αλλαγή σε αποσυνδέει από τον παλιό.',
       save: 'Αποθήκευση', saved: 'Αποθηκεύτηκε', invalid: 'Βάλε έγκυρη διεύθυνση https://', version: 'Έκδοση', check: 'Έλεγχος ενημερώσεων', checking: 'Έλεγχος…',
       synced: 'Συγχρονισμένο', syncing: 'Συγχρονισμός…', offline: 'Εκτός σύνδεσης', waiting: 'αλλαγές σε αναμονή', unsynced: 'Κάποιες αλλαγές δεν έχουν φτάσει ακόμα στον server. Αποσύνδεση και απόρριψή τους;',
+      updChecking: 'Έλεγχος για ενημερώσεις…', updNone: 'Είσαι ενημερωμένος', updDl: 'Λήψη του BestNote', updReady: 'είναι έτοιμο', updReadySub: 'Κάνε επανεκκίνηση για να ολοκληρωθεί. Οι σημειώσεις σου είναι ασφαλείς.', updRestart: 'Επανεκκίνηση τώρα', updLater: 'Αργότερα', updErr: 'Δεν έγινε έλεγχος ενημερώσεων', updOff: 'Οι ενημερώσεις είναι απενεργοποιημένες σε αυτό το build', updLaterNote: 'Θα εγκατασταθεί όταν κλείσεις το BestNote.',
       tbSide: 'Πλαϊνή μπάρα', tbBack: 'Πίσω (Alt+Αριστερά)', tbFwd: 'Μπροστά (Alt+Δεξιά)', tbSearch: 'Αναζήτηση σημειώσεων', tbNew: 'Νέα σημείωση', tbTitle: 'Κλικ για επεξεργασία τίτλου', untitled: 'Χωρίς τίτλο',
       remember: 'Απομνημόνευση με Touch ID', useBio: 'Χρήση Touch ID', scTitle: 'Συντομεύσεις πληκτρολογίου', close: 'Κλείσιμο',
       sc: [['Νέα σημείωση', 'N'], ['Νέος φάκελος', 'Shift N'], ['Αναζήτηση', 'F'], ['Γρήγορη σημείωση', 'Alt N'], ['Κλείδωμα / ξεκλείδωμα', 'Alt L'], ['Καρφίτσωμα σημείωσης', 'Alt P'], ['Πλευρική στήλη', 'Alt S'], ['Λίστα ελέγχου', 'Shift L'], ['Εξαγωγή PDF', 'Shift E'], ['Κοινοποίηση', 'Shift S'], ['Συγχρονισμός', 'Shift R'], ['Ρυθμίσεις', ','], ['Συντομεύσεις', '/']],
@@ -90,6 +92,38 @@
       paintTitle();
     });
   }
+
+  /* ---------- in-app update card (replaces native dialogs) ---------- */
+  (function () {
+    var card = el('div', { id: 'bnUpd', role: 'status', 'aria-live': 'polite', hidden: '' }), hideT = 0, dismissed = '';
+    document.body.appendChild(card);
+    var hide = function () { clearTimeout(hideT); card.hidden = true; };
+    var autoHide = function (ms) { clearTimeout(hideT); hideT = setTimeout(hide, ms); };
+    var line = function (txt, cls) { return el('div', { class: cls || 'u-t', text: txt }); };
+    var render = function (st) {
+      if (!st || st.state === 'idle') return;
+      clearTimeout(hideT); card.textContent = '';
+      var s = st.state, ver = st.version ? ' ' + st.version : '';
+      if (s === 'ready') {
+        if (dismissed === st.version) { card.hidden = true; return; }
+        var go = el('button', { type: 'button', class: 'btn primary', text: tr('updRestart') }), later = el('button', { type: 'button', class: 'btn', text: tr('updLater') });
+        go.addEventListener('click', function () { go.disabled = true; go.textContent = '…'; bn.update.install(); });
+        later.addEventListener('click', function () { dismissed = st.version; card.textContent = ''; card.appendChild(line(tr('updLaterNote'), 'u-s')); autoHide(3500); });
+        card.append(line('BestNote' + ver + ' ' + tr('updReady')), line(tr('updReadySub'), 'u-s'), el('div', { class: 'u-b' }, [later, go]));
+        card.hidden = false; setTimeout(function () { go.focus({ preventScroll: true }); }, 50);
+      } else if (!st.manual) { card.hidden = true; return; }
+      else if (s === 'checking') { card.append(line(tr('updChecking'))); card.hidden = false; }
+      else if (s === 'downloading') {
+        var bar = el('div', { class: 'u-bar' }, [el('i')]); bar.firstChild.style.width = (st.percent || 0) + '%';
+        card.append(line(tr('updDl') + ver + (st.percent ? ' · ' + st.percent + '%' : '')), bar); card.hidden = false;
+      } else if (s === 'none') { card.append(line(tr('updNone')), line('BestNote ' + (st.version || ''), 'u-s')); card.hidden = false; autoHide(4000); }
+      else if (s === 'disabled') { card.append(line(tr('updOff'))); card.hidden = false; autoHide(4000); }
+      else if (s === 'error') { card.append(line(tr('updErr')), line(st.message || '', 'u-s')); card.hidden = false; autoHide(7000); }
+    };
+    bn.on.update(render);
+    bn.update.state().then(render);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !card.hidden && card.querySelector('.u-bar,.u-s') && !card.querySelector('.u-b')) hide(); });
+  })();
 
   /* ---------- sync status ---------- */
   var ss = el('div', { id: 'syncState', 'data-state': 'synced', role: 'status', 'aria-live': 'polite' }, [el('i'), el('span')]);

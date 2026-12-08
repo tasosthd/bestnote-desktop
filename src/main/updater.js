@@ -1,34 +1,40 @@
-import { app, dialog, Notification } from 'electron';
+import { app } from 'electron';
 import pkg from 'electron-updater';
 import { IS_MAS } from './config.js';
 
 const { autoUpdater } = pkg;
-let manual = false, ready = false;
 
-/** GitHub Releases feed (see electron-builder.yml publish). Disabled in dev, MAS, or with BN_NO_UPDATE=1. */
-export function initUpdater(getWindow, log) {
-  ready = app.isPackaged && !IS_MAS && process.env.BN_NO_UPDATE !== '1';
-  if (!ready) return { check: () => dialog.showMessageBox({ message: 'Updates are managed by the store or disabled in this build.' }) };
+/**
+ * GitHub Releases feed (see electron-builder.yml publish). Disabled in dev, MAS, or with BN_NO_UPDATE=1.
+ * All UI is in the renderer (an in-app card): this module only emits state objects through `emit`:
+ *   { state: 'checking'|'none'|'downloading'|'ready'|'error'|'disabled', manual, version?, percent?, message? }
+ * `manual` is true when the user asked for the check, so background checks stay quiet until an update is ready.
+ */
+export function initUpdater(log, emit) {
+  const enabled = app.isPackaged && !IS_MAS && process.env.BN_NO_UPDATE !== '1';
+  let manual = false, last = { state: 'idle' };
+  const set = s => { last = { manual, ...s }; emit(last); };
+  if (!enabled) return { check: async () => { manual = true; set({ state: 'disabled' }); manual = false; }, state: () => last, install: () => false };
+
   autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.autoInstallOnAppQuit = true;   // "Later" still installs on the next quit
   autoUpdater.logger = { info: log, warn: log, error: log, debug: () => {} };
-  autoUpdater.on('update-available', i => { if (manual) Notification.isSupported() && new Notification({ title: 'BestNote', body: `Downloading version ${i.version}…` }).show(); });
-  autoUpdater.on('update-not-available', () => { if (manual) dialog.showMessageBox(getWindow() || undefined, { message: 'You are up to date.', detail: `BestNote ${app.getVersion()}` }); manual = false; });
+  autoUpdater.on('checking-for-update', () => set({ state: 'checking' }));
+  autoUpdater.on('update-available', i => set({ state: 'downloading', version: i.version, percent: 0 }));
+  autoUpdater.on('download-progress', p => set({ state: 'downloading', version: last.version, percent: Math.round(p.percent || 0) }));
+  autoUpdater.on('update-not-available', () => { set({ state: 'none', version: app.getVersion() }); manual = false; });
+  autoUpdater.on('update-downloaded', i => { manual = true; set({ state: 'ready', version: i.version }); manual = false; });
   autoUpdater.on('error', e => {
     const msg = String((e && e.message) || e); log('updater error', msg);
-    if (manual) {
-      // no published release yet (or feed not readable) is not a failure the user can act on
-      if (/No published versions|Cannot find latest|404|Not Found/i.test(msg)) dialog.showMessageBox(getWindow() || undefined, { message: 'No updates available yet.', detail: `BestNote ${app.getVersion()} is the latest published version.` });
-      else dialog.showErrorBox('Update check failed', msg.slice(0, 300));
-    }
+    // no published release yet (or feed unreadable) is not something the user can act on
+    set({ state: /No published versions|Cannot find latest|404|Not Found/i.test(msg) ? 'none' : 'error', version: app.getVersion(), message: msg.slice(0, 200) });
     manual = false;
-  });
-  autoUpdater.on('update-downloaded', async info => {
-    manual = false;
-    const r = await dialog.showMessageBox(getWindow() || undefined, { type: 'info', buttons: ['Restart now', 'Later'], defaultId: 0, cancelId: 1, message: `BestNote ${info.version} is ready`, detail: 'Restart to finish updating. Your notes are safe on disk and in the sync queue.' });
-    if (r.response === 0) { app.removeAllListeners('window-all-closed'); autoUpdater.quitAndInstall(true, true); } // silent install, then relaunch
   });
   const check = () => autoUpdater.checkForUpdates().catch(e => log('check failed', e.message));
   setTimeout(check, 15000); setInterval(check, 6 * 3600 * 1000).unref();
-  return { check: () => { manual = true; return check(); } };
+  return {
+    check: () => { manual = true; return check(); },
+    state: () => last,
+    install: () => { if (last.state !== 'ready') return false; app.removeAllListeners('window-all-closed'); autoUpdater.quitAndInstall(true, true); return true; }
+  };
 }

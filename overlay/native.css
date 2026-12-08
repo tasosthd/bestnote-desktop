@@ -100,3 +100,15 @@ html[data-theme=dark] .side-foot{border-top:1px solid #3a3a40}
 html[data-theme=dark] .editor-pane .ed-bar,html[data-theme=dark] .editor-pane .ed-foot,html[data-theme=dark] .ed-top,html[data-theme=dark] .ed-status{border-color:#3a3a40}
 html[data-theme=dark] .card::after{background:#3a3a40}
 html[data-theme=dark][data-platform=win32] #dragbar{box-shadow:0 1px 0 #3a3a40}
+
+/* ---- in-app update card ---- */
+#bnUpd{position:fixed;right:16px;bottom:16px;z-index:900;width:min(320px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;background:var(--surface);color:var(--text);border:1px solid var(--border);box-shadow:0 10px 34px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:6px;animation:bnUpdIn .18s ease-out}
+#bnUpd[hidden]{display:none}
+#bnUpd .u-t{font-size:14px;font-weight:600;line-height:1.3}
+#bnUpd .u-s{font-size:12.5px;color:var(--muted);line-height:1.4}
+#bnUpd .u-b{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+#bnUpd .u-b .btn{padding:.45rem .9rem;border-radius:9px;font-size:13px}
+#bnUpd .u-bar{height:5px;border-radius:3px;background:var(--surface2);overflow:hidden;margin-top:4px}
+#bnUpd .u-bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .25s}
+@keyframes bnUpdIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#bnUpd{animation:none}}

@@ -249,6 +249,8 @@ function boot() {
   handle('bn:quick:save', (e, text) => quickSave(text));
   on('bn:quick:close', e => { const w = BrowserWindow.fromWebContents(e.sender); if (w) w.close(); });
   handle('bn:update:check', () => updater && updater.check());
+  handle('bn:update:state', () => (updater ? updater.state() : { state: 'idle' }));
+  handle('bn:update:install', () => !!(updater && updater.install()));
 
   /* ---------- app lifecycle ---------- */
   app.on('web-contents-created', (e, c) => {
@@ -334,7 +336,7 @@ function boot() {
 
     const doUpdate = () => updater && updater.check();
     buildMenu({ send, checkForUpdates: IS_MAS ? null : doUpdate, showMain, quickNote: openQuick });
-    updater = initUpdater(() => main, log);
+    updater = initUpdater(log, st => broadcast('bn:update', st));
     applyTray(); applyShortcut(); applyLogin();
     if (IS_MAC) app.dock.setMenu(Menu.buildFromTemplate([{ label: 'New Note', click: () => send('new-note') }, { label: 'Quick Note', click: openQuick }]));
     if (IS_WIN && app.isPackaged) {

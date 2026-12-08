@@ -35,9 +35,10 @@ contextBridge.exposeInMainWorld('bn', Object.freeze({
   dragNote: p => ipcRenderer.send('bn:drag', { title: str(p.title, 200), text: str(p.text, 2e6) }),
   share: p => ipcRenderer.send('bn:share', { title: str(p.title, 200), text: str(p.text, 2e6) }),
   checkForUpdates: () => ipcRenderer.invoke('bn:update:check'),
+  update: Object.freeze({ state: () => ipcRenderer.invoke('bn:update:state'), install: () => ipcRenderer.invoke('bn:update:install') }),
   quick: Object.freeze({ save: text => ipcRenderer.invoke('bn:quick:save', str(text, 3e5)), close: () => ipcRenderer.send('bn:quick:close') }),
   on: Object.freeze({
     command: listen('bn:command'), status: listen('bn:status'), plan: listen('bn:plan'), paywall: listen('bn:paywall'),
-    noteAdded: listen('bn:note-added'), accent: listen('bn:accent'), authLost: listen('bn:auth-lost')
+    noteAdded: listen('bn:note-added'), update: listen('bn:update'), accent: listen('bn:accent'), authLost: listen('bn:auth-lost')
   })
 }));
