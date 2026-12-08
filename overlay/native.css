@@ -1,6 +1,6 @@
 /* BestNote desktop shell: native feel on top of the web UI. Loaded after styles.css. */
 html[data-shell=desktop]{--tb:0px}
-html[data-platform=win32]{--tb:36px}
+html[data-platform=win32],html[data-platform=darwin]{--tb:40px}
 html[data-shell=desktop] body{cursor:default;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 html[data-shell=desktop] .card,html[data-shell=desktop] .frow,html[data-shell=desktop] .fb,html[data-shell=desktop] .icon,
 html[data-shell=desktop] button,html[data-shell=desktop] .grp,html[data-shell=desktop] .newf,html[data-shell=desktop] a.att{cursor:default}
@@ -28,8 +28,6 @@ html[data-platform=darwin] .page{padding-top:3rem}
 
 /* ---- Windows: custom title strip under the overlay controls, Mica where supported ---- */
 #dragbar{display:none}
-html[data-platform=win32] #dragbar{display:flex;align-items:center;position:fixed;top:0;left:0;right:0;height:var(--tb);z-index:300;-webkit-app-region:drag;padding:0 12px;font-size:12px;color:var(--muted);background:var(--bg);pointer-events:auto}
-html[data-platform=win32][data-material=mica] #dragbar{background:transparent}
 html[data-platform=win32][data-material=mica] body{background:transparent}
 html[data-platform=win32][data-material=mica] main{background:var(--bg)}
 html[data-platform=win32][data-material=mica] .side,html[data-platform=win32][data-material=mica][data-theme=dark] .side,html[data-platform=win32][data-material=mica]:not([data-theme=dark]) .side{background:transparent!important}
@@ -67,11 +65,30 @@ html[data-material=vibrancy] .side,html[data-material=vibrancy][data-theme=dark]
 html[data-platform=win32][data-material=mica] .side,html[data-platform=win32][data-material=mica][data-theme=dark] .side,html[data-platform=win32][data-material=mica]:not([data-theme=dark]) .side{background:color-mix(in srgb,var(--bg) 80%,transparent)!important}
 html[data-theme=dark] .none,html[data-theme=dark] .ed-empty{color:#c4c4cb}
 #syncState{font-size:.8rem;color:var(--text);opacity:.85}
-html[data-platform=win32] #dragbar{color:var(--text);opacity:.9}
 .nav-btn,.icon,.fb{color:color-mix(in srgb,var(--text) 78%,transparent)}
 .frow.on{background:color-mix(in srgb,var(--text) 18%,transparent)}
 .cs,.cd,.cnt,.cf{color:var(--muted)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* keyboard focus ring for buttons and controls only. Never around the title or note body */
+button:focus-visible,[role=button]:focus-visible,.sel:focus-visible,input[type=checkbox]:focus-visible,input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ed-title:focus,.ed-title:focus-visible,.ed-body:focus,.ed-body:focus-visible,.rt:focus,.rt:focus-visible,#search:focus-visible{outline:none!important;box-shadow:none!important}
 /* Windows Mica tints with the wallpaper (purple/blue on some setups): keep only a trace of it so the app stays neutral */
 html[data-platform=win32][data-material=mica] .side,html[data-platform=win32][data-material=mica][data-theme=dark] .side,html[data-platform=win32][data-material=mica]:not([data-theme=dark]) .side{background:color-mix(in srgb,var(--bg) 96%,transparent)!important}
+
+/* ---- unified toolbar (Windows + macOS): sidebar toggle, back/forward, note title, search, new note ---- */
+html[data-platform=win32] #dragbar,html[data-platform=darwin] #dragbar{display:flex;align-items:center;gap:2px;position:fixed;top:0;left:0;right:0;height:var(--tb);z-index:300;-webkit-app-region:drag;padding:0 150px 0 10px;color:var(--text);background:var(--bg);user-select:none}
+html[data-platform=darwin] #dragbar{padding:0 12px 0 82px;background:transparent}
 html[data-platform=win32][data-material=mica] #dragbar{background:var(--bg)}
+#dragbar .tb{-webkit-app-region:no-drag;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;padding:0;flex:none;transition:background .12s,color .12s}
+#dragbar .tb:hover:not(:disabled){background:var(--surface2);color:var(--text)}
+#dragbar .tb:disabled{opacity:.35;cursor:default}
+#dragbar .tb svg{width:18px;height:18px}
+#dragbar .dtbtn{width:auto;max-width:46vw;padding:0 10px;margin-left:6px;display:flex;align-items:center;color:var(--text)}
+#dragbar .dtitle{font-size:14px;font-weight:550;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#dragbar .dsp{flex:1;min-width:8px}
+html[data-platform=darwin] .side::before{display:none}
+html[data-platform=darwin] .app{height:calc(100dvh - var(--tb))!important;margin-top:var(--tb)}
+html[data-platform=darwin] .app[data-side=closed] .list-head{padding-left:0}
+html[data-platform=darwin] .page{padding-top:1rem}
+html[data-platform=darwin][data-material=vibrancy] body{background:var(--bg)}
+@media print{#dragbar{display:none}}
+html[data-platform=win32] #sideToggle,html[data-platform=darwin] #sideToggle{display:none}

@@ -43,7 +43,7 @@ export function createMainWindow({ prefs, onClosed }) {
   };
   if (st.x != null && st.y != null && visible({ x: st.x, y: st.y, width: opts.width, height: opts.height })) { opts.x = st.x; opts.y = st.y; }
   if (IS_MAC) {
-    Object.assign(opts, { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 18, y: 18 }, vibrancy: 'sidebar', visualEffectState: 'followWindow' });
+    Object.assign(opts, { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 13 }, vibrancy: 'sidebar', visualEffectState: 'followWindow' });
   } else if (IS_WIN) {
     Object.assign(opts, { titleBarStyle: 'hidden', titleBarOverlay: { color: THEME_BG[theme], symbolColor: THEME_FG[theme], height: TITLEBAR_H } });
     if (mica) opts.backgroundMaterial = 'mica';

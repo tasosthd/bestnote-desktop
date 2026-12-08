@@ -13,6 +13,7 @@
       reset: 'Reset', accent: 'Use system accent colour', accentD: 'Off by default. Only affects this computer.', server: 'Server', serverD: 'Advanced. Changing it signs you out of the old one.',
       save: 'Save', saved: 'Saved', invalid: 'Enter a valid https:// address', version: 'Version', check: 'Check for updates', checking: 'Checking…',
       synced: 'Synced', syncing: 'Syncing…', offline: 'Offline', waiting: 'changes waiting', unsynced: 'Some changes have not reached the server yet. Log out and discard them?',
+      tbSide: 'Toggle sidebar', tbBack: 'Back (Alt+Left)', tbFwd: 'Forward (Alt+Right)', tbSearch: 'Search notes', tbNew: 'New note', tbTitle: 'Click to edit the title', untitled: 'Untitled',
       remember: 'Remember with Touch ID', useBio: 'Use Touch ID', scTitle: 'Keyboard shortcuts', close: 'Close',
       sc: [['New note', 'N'], ['New folder', 'Shift N'], ['Find in notes', 'F'], ['Quick note', 'Alt N'], ['Lock / unlock note', 'Alt L'], ['Pin / unpin note', 'Alt P'], ['Toggle sidebar', 'Alt S'], ['Checklist', 'Shift L'], ['Export as PDF', 'Shift E'], ['Share', 'Shift S'], ['Sync now', 'Shift R'], ['Settings', ','], ['Shortcuts', '/']],
       exportLocked: 'Unlock the note first.', noNote: 'Open a note first.', altDrag: 'Hold Alt while dragging a note to export it as a file.' },
@@ -21,6 +22,7 @@
       reset: 'Επαναφορά', accent: 'Χρώμα έμφασης συστήματος', accentD: 'Εκτός από προεπιλογή. Αφορά μόνο αυτόν τον υπολογιστή.', server: 'Διακομιστής', serverD: 'Για προχωρημένους. Η αλλαγή σε αποσυνδέει από τον παλιό.',
       save: 'Αποθήκευση', saved: 'Αποθηκεύτηκε', invalid: 'Βάλε έγκυρη διεύθυνση https://', version: 'Έκδοση', check: 'Έλεγχος ενημερώσεων', checking: 'Έλεγχος…',
       synced: 'Συγχρονισμένο', syncing: 'Συγχρονισμός…', offline: 'Εκτός σύνδεσης', waiting: 'αλλαγές σε αναμονή', unsynced: 'Κάποιες αλλαγές δεν έχουν φτάσει ακόμα στον server. Αποσύνδεση και απόρριψή τους;',
+      tbSide: 'Πλαϊνή μπάρα', tbBack: 'Πίσω (Alt+Αριστερά)', tbFwd: 'Μπροστά (Alt+Δεξιά)', tbSearch: 'Αναζήτηση σημειώσεων', tbNew: 'Νέα σημείωση', tbTitle: 'Κλικ για επεξεργασία τίτλου', untitled: 'Χωρίς τίτλο',
       remember: 'Απομνημόνευση με Touch ID', useBio: 'Χρήση Touch ID', scTitle: 'Συντομεύσεις πληκτρολογίου', close: 'Κλείσιμο',
       sc: [['Νέα σημείωση', 'N'], ['Νέος φάκελος', 'Shift N'], ['Αναζήτηση', 'F'], ['Γρήγορη σημείωση', 'Alt N'], ['Κλείδωμα / ξεκλείδωμα', 'Alt L'], ['Καρφίτσωμα σημείωσης', 'Alt P'], ['Πλευρική στήλη', 'Alt S'], ['Λίστα ελέγχου', 'Shift L'], ['Εξαγωγή PDF', 'Shift E'], ['Κοινοποίηση', 'Shift S'], ['Συγχρονισμός', 'Shift R'], ['Ρυθμίσεις', ','], ['Συντομεύσεις', '/']],
       exportLocked: 'Ξεκλείδωσε πρώτα τη σημείωση.', noNote: 'Άνοιξε πρώτα μια σημείωση.', altDrag: 'Κράτα Alt ενώ σέρνεις μια σημείωση για εξαγωγή αρχείου.' }
@@ -35,8 +37,59 @@
     return n;
   };
 
-  /* ---------- windows title strip ---------- */
-  if (win) { var db = el('div', { id: 'dragbar' }); db.appendChild(document.createTextNode('BestNote')); document.body.insertBefore(db, document.body.firstChild); }
+  /* ---------- unified toolbar: sidebar toggle, back/forward, note title, search, new note (window controls overlay on the right) ---------- */
+  var ICON = {
+    side: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+    fwd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>',
+    compose: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
+  };
+  if (win || mac) {
+    var mk = function (id, key, titleKey) { var b = el('button', { type: 'button', class: 'tb', id: id, 'aria-label': tr(titleKey), title: tr(titleKey) }); b.innerHTML = ICON[key]; return b; };
+    var bSide = mk('dside', 'side', 'tbSide'), bBack = mk('dback', 'back', 'tbBack'), bFwd = mk('dfwd', 'fwd', 'tbFwd'), bNew = mk('dnew', 'compose', 'tbNew');
+    bBack.disabled = bFwd.disabled = true;
+    var tTitle = el('button', { type: 'button', class: 'tb dtbtn', id: 'dtbtn' }, [el('span', { class: 'dtitle', id: 'dtitle' })]);
+    var bar = el('div', { id: 'dragbar', role: 'toolbar', 'aria-label': 'BestNote' }, [bSide, bBack, bFwd, tTitle, el('span', { class: 'dsp' }), bNew]);
+    document.body.insertBefore(bar, document.body.firstChild);
+
+    var hist = [], hi = -1, navigating = false;
+    var paintNav = function () { bBack.disabled = hi <= 0; bFwd.disabled = hi >= hist.length - 1; };
+    var paintTitle = function () {
+      var id = H() && H().id && H().id(), n = id && H().notes().filter(function (x) { return x.id === id; })[0];
+      var txt = n ? (n.title || tr('untitled')) : 'BestNote';
+      $('#dtitle').textContent = txt; tTitle.title = n ? tr('tbTitle') : '';
+    };
+    var go = function (d) {
+      var i = hi + d;
+      while (i >= 0 && i < hist.length) {
+        navigating = true; var ok = H().openNote(hist[i]); navigating = false;
+        if (ok) { hi = i; break; }
+        hist.splice(i, 1); if (d > 0) { /* next item slid into i */ } else { i += d; } if (hi >= i && d < 0) hi--;
+      }
+      paintNav(); paintTitle();
+    };
+    window.addEventListener('bn:open', function (e) {
+      if (!navigating) { hist = hist.slice(0, hi + 1); if (hist[hist.length - 1] !== e.detail) hist.push(e.detail); hi = hist.length - 1; if (hist.length > 100) { hist.shift(); hi--; } }
+      paintNav(); setTimeout(paintTitle, 0);
+    });
+    document.addEventListener('input', function () { setTimeout(paintTitle, 0); }, true);
+    setInterval(paintTitle, 1500);
+    bSide.addEventListener('click', function () { H().toggleSide(); });
+    bBack.addEventListener('click', function () { go(-1); });
+    bFwd.addEventListener('click', function () { go(1); });
+    bNew.addEventListener('click', function () { H().create(); });
+    tTitle.addEventListener('click', function () { var t = $('#title'); if (t && !$('#ed').hidden) { t.focus(); t.select(); } });
+    document.addEventListener('keydown', function (e) {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key === 'ArrowLeft' && !bBack.disabled) { e.preventDefault(); go(-1); } else if (e.key === 'ArrowRight' && !bFwd.disabled) { e.preventDefault(); go(1); }
+    });
+    paintTitle();
+    document.addEventListener('bn:rebuild', function () {
+      [[bSide, 'tbSide'], [bBack, 'tbBack'], [bFwd, 'tbFwd'], [bNew, 'tbNew']].forEach(function (p) { p[0].title = tr(p[1]); p[0].setAttribute('aria-label', tr(p[1])); });
+      paintTitle();
+    });
+  }
 
   /* ---------- sync status ---------- */
   var ss = el('div', { id: 'syncState', 'data-state': 'synced', role: 'status', 'aria-live': 'polite' }, [el('i'), el('span')]);

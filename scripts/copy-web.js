@@ -65,6 +65,8 @@ js = rep(js, "async function tryUnlock() {\n  const n = get(), inp = $('#lockPw'
 js = rep(js, "n.body = U.html; n.updated = Date.now(); unl.delete(n.id); commit(); open(n.id); toast(t('lock.removed'));", "if (window.bn) bn.bio.forget(n.id); n.body = U.html; n.updated = Date.now(); unl.delete(n.id); commit(); open(n.id); toast(t('lock.removed'));");
 // no service worker inside the app
 js = rep(js, "if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));", '');
+// toolbar history: announce every opened note
+js = rep(js, "  const n = notes.find(x => x.id === id); if (!n) return;\n  cur = id; dirty = false;", "  const n = notes.find(x => x.id === id); if (!n) return;\n  cur = id; dirty = false; window.dispatchEvent(new CustomEvent('bn:open', { detail: id }));");
 // hooks for the native shell
 js = rep(js, '\ninit();\n})();', `
 window.__bn = {

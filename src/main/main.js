@@ -186,7 +186,7 @@ function boot() {
   ipcMain.on('bn:info', e => {
     if (!trusted(e)) { e.returnValue = null; return; }
     e.returnValue = {
-      platform: process.platform, isMAS: IS_MAS, version: app.getVersion(), material: material(), theme: effectiveTheme(prefs),
+      platform: (!app.isPackaged && process.env.BN_FAKE_PLATFORM) || process.platform, isMAS: IS_MAS, version: app.getVersion(), material: material(), theme: effectiveTheme(prefs),
       accent: prefs.data.systemAccent ? sysAccent() : null, bio: bioCached, prefs: { ...prefs.data, window: undefined }, backend: gateway.getBackend().origin, packaged: app.isPackaged
     };
   });

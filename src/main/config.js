@@ -18,7 +18,7 @@ export const IS_DEV = !app.isPackaged;
 /** Matches web --bg for each theme so the first paint never flashes. */
 export const THEME_BG = { light: '#f5f5f7', dark: '#0a0a0a' };
 export const THEME_FG = { light: '#1c1c1e', dark: '#fbfbfb' };
-export const TITLEBAR_H = 36;
+export const TITLEBAR_H = 40;
 
 export const DEFAULT_SHORTCUT = 'CommandOrControl+Shift+Space';
 
