@@ -14,7 +14,15 @@ export function initUpdater(getWindow, log) {
   autoUpdater.logger = { info: log, warn: log, error: log, debug: () => {} };
   autoUpdater.on('update-available', i => { if (manual) Notification.isSupported() && new Notification({ title: 'BestNote', body: `Downloading version ${i.version}…` }).show(); });
   autoUpdater.on('update-not-available', () => { if (manual) dialog.showMessageBox(getWindow() || undefined, { message: 'You are up to date.', detail: `BestNote ${app.getVersion()}` }); manual = false; });
-  autoUpdater.on('error', e => { log('updater error', e && e.message); if (manual) dialog.showErrorBox('Update check failed', String((e && e.message) || e).slice(0, 300)); manual = false; });
+  autoUpdater.on('error', e => {
+    const msg = String((e && e.message) || e); log('updater error', msg);
+    if (manual) {
+      // no published release yet (or feed not readable) is not a failure the user can act on
+      if (/No published versions|Cannot find latest|404|Not Found/i.test(msg)) dialog.showMessageBox(getWindow() || undefined, { message: 'No updates available yet.', detail: `BestNote ${app.getVersion()} is the latest published version.` });
+      else dialog.showErrorBox('Update check failed', msg.slice(0, 300));
+    }
+    manual = false;
+  });
   autoUpdater.on('update-downloaded', async info => {
     manual = false;
     const r = await dialog.showMessageBox(getWindow() || undefined, { type: 'info', buttons: ['Restart now', 'Later'], defaultId: 0, cancelId: 1, message: `BestNote ${info.version} is ready`, detail: 'Restart to finish updating. Your notes are safe on disk and in the sync queue.' });
