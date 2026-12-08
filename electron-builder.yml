@@ -14,7 +14,7 @@ files:
 protocols:
   - { name: BestNote, schemes: [bestnote] }
 publish:
-  - { provider: github, owner: tasosthd, repo: bestnote-desktop, releaseType: draft }
+  - { provider: github, owner: tasosthd, repo: bestnote-desktop, releaseType: release }
 afterSign: build/notarize.cjs
 electronLanguages: [en-US, el]
 
