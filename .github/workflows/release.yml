@@ -18,16 +18,31 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run prepare:web
+      # Signing is optional. Variables are exported only when the secret exists,
+      # because an empty CSC_LINK is read by electron-builder as a file path.
+      - name: Optional signing env
+        shell: bash
+        env:
+          S_MAC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          S_MAC_PW: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          S_APPLE_ID: ${{ secrets.APPLE_ID }}
+          S_APPLE_PW: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          S_TEAM: ${{ secrets.TEAM_ID }}
+          S_WIN_LINK: ${{ secrets.WIN_CSC_LINK }}
+          S_WIN_PW: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          set_env() { [ -n "$2" ] && echo "$1=$2" >> "$GITHUB_ENV" || true; }
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            if [ -n "$S_MAC_LINK" ]; then
+              set_env CSC_LINK "$S_MAC_LINK"; set_env CSC_KEY_PASSWORD "$S_MAC_PW"
+              set_env APPLE_ID "$S_APPLE_ID"; set_env APPLE_APP_SPECIFIC_PASSWORD "$S_APPLE_PW"; set_env TEAM_ID "$S_TEAM"
+            else
+              echo "CSC_IDENTITY_AUTO_DISCOVERY=false" >> "$GITHUB_ENV"
+            fi
+          else
+            set_env WIN_CSC_LINK "$S_WIN_LINK"; set_env WIN_CSC_KEY_PASSWORD "$S_WIN_PW"
+          fi
       - name: Build and publish (draft release)
         run: npx electron-builder --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # macOS signing + notarization (all optional; unsigned build if absent)
-          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          TEAM_ID: ${{ secrets.TEAM_ID }}
-          # Windows signing (optional)
-          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
-          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}

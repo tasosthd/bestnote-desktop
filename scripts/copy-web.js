@@ -26,7 +26,7 @@ for (const f of fs.readdirSync(SRC, { withFileTypes: true })) {
 for (const f of fs.readdirSync(OVERLAY)) fs.copyFileSync(path.join(OVERLAY, f), path.join(OUT, f));
 
 /* ---------- index.html ---------- */
-let html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8');
+let html = fs.readFileSync(path.join(OUT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
 html = rep(html, '<link rel="manifest" href="/manifest.webmanifest">\n', '');
 html = rep(html, '<meta charset="utf-8">', '<meta charset="utf-8">\n<script src="bridge-early.js"></script>');
 html = rep(html, '<title>Notes</title>', '<title>BestNote</title>');
@@ -35,7 +35,7 @@ html = rep(html, '<script src="app.js"></script>', '<script src="app.js"></scrip
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 
 /* ---------- app.js ---------- */
-let js = fs.readFileSync(path.join(OUT, 'app.js'), 'utf8');
+let js = fs.readFileSync(path.join(OUT, 'app.js'), 'utf8').replace(/\r\n/g, '\n');
 
 // theme -> native chrome (vibrancy/mica, title bar overlay, background colour)
 js = rep(js, "r.dataset.theme = dark ? 'dark' : 'light';", "r.dataset.theme = dark ? 'dark' : 'light';\n  if (window.bn && window.__bn_th !== S.theme) { window.__bn_th = S.theme; bn.setTheme(S.theme); }");
