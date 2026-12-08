@@ -45,7 +45,7 @@ jobs:
           else
             set_env WIN_CSC_LINK "$S_WIN_LINK"; set_env WIN_CSC_KEY_PASSWORD "$S_WIN_PW"
           fi
-      - name: Build and publish (draft release)
+      - name: Build and publish release
         run: npx electron-builder --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
