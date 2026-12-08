@@ -16,6 +16,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      # the tag is the source of truth for the version (electron-builder reads package.json)
+      - run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
+        shell: bash
       - run: npm run lint
       - run: npm run prepare:web
       # Signing is optional. Variables are exported only when the secret exists,
