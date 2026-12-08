@@ -58,3 +58,20 @@ html[data-platform=win32] *{scrollbar-width:thin;scrollbar-color:color-mix(in sr
 #desktopGroup .btns{flex-wrap:nowrap;justify-content:flex-end;align-items:center}
 #desktopGroup .srvinput{width:13rem;min-width:0}
 #desktopGroup .row>div:first-child{min-width:0}
+
+/* ---- Contrast pass (desktop): stronger text tiers, visible dividers, readable sidebar over Mica/vibrancy ---- */
+html[data-theme=dark]{--text:#f5f5f7;--muted:#b0b0b8;--border:#3d3d42;--surface2:#2b2b2f}
+html:not([data-theme=dark]){--text:#141416;--muted:#55555c;--border:#cfcfd4}
+/* translucent sidebar keeps the material but sits on a scrim so labels never fight the wallpaper tint */
+html[data-material=vibrancy] .side,html[data-material=vibrancy][data-theme=dark] .side,html[data-material=vibrancy]:not([data-theme=dark]) .side,
+html[data-platform=win32][data-material=mica] .side,html[data-platform=win32][data-material=mica][data-theme=dark] .side,html[data-platform=win32][data-material=mica]:not([data-theme=dark]) .side{background:color-mix(in srgb,var(--bg) 80%,transparent)!important}
+html[data-theme=dark] .none,html[data-theme=dark] .ed-empty{color:#c4c4cb}
+#syncState{font-size:.8rem;color:var(--text);opacity:.85}
+html[data-platform=win32] #dragbar{color:var(--text);opacity:.9}
+.nav-btn,.icon,.fb{color:color-mix(in srgb,var(--text) 78%,transparent)}
+.frow.on{background:color-mix(in srgb,var(--text) 18%,transparent)}
+.cs,.cd,.cnt,.cf{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* Windows Mica tints with the wallpaper (purple/blue on some setups): keep only a trace of it so the app stays neutral */
+html[data-platform=win32][data-material=mica] .side,html[data-platform=win32][data-material=mica][data-theme=dark] .side,html[data-platform=win32][data-material=mica]:not([data-theme=dark]) .side{background:color-mix(in srgb,var(--bg) 96%,transparent)!important}
+html[data-platform=win32][data-material=mica] #dragbar{background:var(--bg)}
