@@ -17,6 +17,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run lint
+      - run: npm run prepare:web
       - name: Build and publish (draft release)
         run: npx electron-builder --publish always
         env:
