@@ -92,3 +92,11 @@ html[data-platform=darwin] .page{padding-top:1rem}
 html[data-platform=darwin][data-material=vibrancy] body{background:var(--bg)}
 @media print{#dragbar{display:none}}
 html[data-platform=win32] #sideToggle,html[data-platform=darwin] #sideToggle{display:none}
+
+/* ---- Dark mode dividers: the web theme uses pure black lines, invisible on #1c1c1e/#202023. Use a visible hairline. ---- */
+html[data-theme=dark] .side,html[data-theme=dark] .list-pane{border-right-color:#3a3a40}
+html[data-theme=dark] .app[data-side=closed] .side{border-right-color:transparent}
+html[data-theme=dark] .side-foot{border-top:1px solid #3a3a40}
+html[data-theme=dark] .editor-pane .ed-bar,html[data-theme=dark] .editor-pane .ed-foot,html[data-theme=dark] .ed-top,html[data-theme=dark] .ed-status{border-color:#3a3a40}
+html[data-theme=dark] .card::after{background:#3a3a40}
+html[data-theme=dark][data-platform=win32] #dragbar{box-shadow:0 1px 0 #3a3a40}
