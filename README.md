@@ -26,7 +26,7 @@ dmg must be built on macOS, NSIS on Windows (or Linux with wine). Use CI.
 - Windows: `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`.
 
 ## Release
-Push a tag: `git tag v1.0.0 && git push --tags`. `.github/workflows/release.yml` builds on macOS and Windows and uploads to a GitHub Release (published automatically) (`tasosthd/bestnote-desktop`). electron-updater picks it up right away. Set the signing secrets as repo secrets (`MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `TEAM_ID`, `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`).
+Automatic: every push to `main` (except `*.md` only changes, or a `[skip ci]` commit) runs lint, picks the next patch version from the latest tag, builds on macOS and Windows, and publishes a GitHub Release. The in-app updater offers it right away and installs it silently. Nothing to tag by hand. To start one manually, use Actions → release → Run workflow. Set the signing secrets as repo secrets (`MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `TEAM_ID`, `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD`). Note there is no review gate: a broken commit on `main` ships.
 
 ## Architecture
 - Main owns windows, menus, tray, updater, deep links (`bestnote://`), secure storage, and the sync gateway.

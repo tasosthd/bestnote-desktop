@@ -1,11 +1,43 @@
 name: release
+# Every push to main ships: lint, bump the patch version, build Windows + macOS, publish a GitHub Release.
+# The in-app updater then offers it. Skip a build by only touching *.md files or by committing with [skip ci].
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths-ignore: ['**.md', 'API.md']
+  workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - name: Next patch version from the latest tag
+        id: v
+        run: |
+          last=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+          last=${last:-v1.0.0}
+          IFS=. read -r major minor patch <<< "${last#v}"
+          echo "version=$major.$minor.$((patch + 1))" >> "$GITHUB_OUTPUT"
+      - name: Create the release (and tag) once, so both builds upload into it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ steps.v.outputs.version }}" --target "$GITHUB_SHA" \
+            --title "BestNote ${{ steps.v.outputs.version }}" --generate-notes
   build:
+    needs: prepare
     strategy:
       fail-fast: false
       matrix:
@@ -16,10 +48,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      # the tag is the source of truth for the version (electron-builder reads package.json)
-      - run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
+      - run: npm version --no-git-tag-version --allow-same-version "${{ needs.prepare.outputs.version }}"
         shell: bash
-      - run: npm run lint
       - run: npm run prepare:web
       # Signing is optional. Variables are exported only when the secret exists,
       # because an empty CSC_LINK is read by electron-builder as a file path.
@@ -45,7 +75,7 @@ jobs:
           else
             set_env WIN_CSC_LINK "$S_WIN_LINK"; set_env WIN_CSC_KEY_PASSWORD "$S_WIN_PW"
           fi
-      - name: Build and publish release
+      - name: Build and upload to the release
         run: npx electron-builder --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
