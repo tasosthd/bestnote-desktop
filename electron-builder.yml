@@ -49,9 +49,9 @@ win:
     - { target: nsis, arch: [x64, arm64] }
   # Code signing: set WIN_CSC_LINK (+ WIN_CSC_KEY_PASSWORD) to a .pfx path / base64, electron-builder signs automatically.
 nsis:
-  oneClick: false
+  oneClick: true          # no wizard: installs per-user in one step, and updates install silently
   perMachine: false
-  allowToChangeInstallationDirectory: true
+  runAfterFinish: true
   deleteAppDataOnUninstall: false
   createDesktopShortcut: true
   createStartMenuShortcut: true

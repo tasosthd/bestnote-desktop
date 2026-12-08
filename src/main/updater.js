@@ -26,7 +26,7 @@ export function initUpdater(getWindow, log) {
   autoUpdater.on('update-downloaded', async info => {
     manual = false;
     const r = await dialog.showMessageBox(getWindow() || undefined, { type: 'info', buttons: ['Restart now', 'Later'], defaultId: 0, cancelId: 1, message: `BestNote ${info.version} is ready`, detail: 'Restart to finish updating. Your notes are safe on disk and in the sync queue.' });
-    if (r.response === 0) { app.removeAllListeners('window-all-closed'); autoUpdater.quitAndInstall(); }
+    if (r.response === 0) { app.removeAllListeners('window-all-closed'); autoUpdater.quitAndInstall(true, true); } // silent install, then relaunch
   });
   const check = () => autoUpdater.checkForUpdates().catch(e => log('check failed', e.message));
   setTimeout(check, 15000); setInterval(check, 6 * 3600 * 1000).unref();
